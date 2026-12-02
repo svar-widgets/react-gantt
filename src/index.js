@@ -8,7 +8,6 @@ import ConflictReport from './components/conflicts/ConflictReport.jsx';
 
 import Tooltip from './widgets/Tooltip.jsx';
 
-import Material from './themes/Material.jsx';
 import Willow from './themes/Willow.jsx';
 import WillowDark from './themes/WillowDark.jsx';
 
@@ -44,7 +43,6 @@ export {
   Editor,
   ResourceLoad,
   ConflictReport,
-  Material,
   Willow,
   WillowDark,
 };

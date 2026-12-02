@@ -112,6 +112,7 @@ export function reorder(node, config) {
     };
 
     document.body.style.userSelect = 'none';
+    document.body.style.webkitUserSelect = 'none';
   }
 
   function handleTouchstart(event) {
@@ -163,6 +164,7 @@ export function reorder(node, config) {
     window.removeEventListener('mouseup', handleMouseup);
     window.removeEventListener('touchend', handleTouchend);
     document.body.style.userSelect = '';
+    document.body.style.webkitUserSelect = '';
 
     if (full) {
       node.removeEventListener('mousedown', handleMousedown);
@@ -283,6 +285,10 @@ export function reorder(node, config) {
 
   return {
     destroy() {
+      // drop the DOM leftovers of an unfinished drag
+      if (source) source.style.visibility = '';
+      if (clone?.parentNode) clone.parentNode.removeChild(clone);
+      sid = source = clone = base = detail = null;
       end(true);
     },
   };

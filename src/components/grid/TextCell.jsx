@@ -1,11 +1,13 @@
 import { useContext, useMemo } from 'react';
 import { context } from '@svar-ui/react-core';
+import storeContext from '../../context';
 import './TextCell.css';
 import GroupCellText from './GroupCellText.jsx';
 
-function TextCell({ row, column }) {
+function TextCell({ row, column, onAction }) {
   const i18n = useContext(context.i18n);
   const _ = useMemo(() => i18n.getGroup('gantt'), [i18n]);
+  const api = useContext(storeContext);
 
   function getStyle(row, col) {
     return {
@@ -28,7 +30,12 @@ function TextCell({ row, column }) {
       )}
       <div className="wx-pqc08MHU wx-text">
         {CellComponent ? (
-          <CellComponent row={row} column={column} />
+          <CellComponent
+            row={row}
+            column={column}
+            onAction={onAction}
+            api={api}
+          />
         ) : row.$group ? (
           <GroupCellText row={row} />
         ) : row.$placeholder && !row.text ? (

@@ -43,6 +43,7 @@ function Resizer(props) {
     h.stop = () => {
       document.body.style.cursor = '';
       document.body.style.userSelect = '';
+      document.body.style.webkitUserSelect = '';
       window.removeEventListener('mousemove', h.move);
       window.removeEventListener('mouseup', h.up);
     };
@@ -67,6 +68,7 @@ function Resizer(props) {
 
     document.body.style.cursor = cursor;
     document.body.style.userSelect = 'none';
+    document.body.style.webkitUserSelect = 'none';
 
     window.addEventListener('mousemove', h.move);
     window.addEventListener('mouseup', h.up);

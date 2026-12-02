@@ -130,7 +130,6 @@ function ResourceLoad(props) {
   const containerRef = useRef(null);
   const gridContainerRef = useRef(null);
   const scaleContainerRef = useRef(null);
-  const scalesDiv = useRef(null);
   const chartContainerRef = useRef(null);
 
   const zoomRef = useRef(zoom);
@@ -249,8 +248,6 @@ function ResourceLoad(props) {
     expectedScrollLeftRef.current = left;
 
     rightApiRef.current?.exec('scroll-to', { left });
-    if (scalesDiv.current && Math.abs(scalesDiv.current.scrollLeft - left) > 1)
-      scalesDiv.current.scrollLeft = left;
   }, []);
 
   useLayoutEffect(() => {
@@ -389,11 +386,6 @@ function ResourceLoad(props) {
         expectedScrollLeftRef.current = ev.left;
         scrollLeftRef.current = ev.left;
         isUserScrollRef.current = true;
-        if (
-          scalesDiv.current &&
-          Math.abs(scalesDiv.current.scrollLeft - ev.left) > 1
-        )
-          scalesDiv.current.scrollLeft = ev.left;
         handlersStateRef.current.api.exec('scroll-chart', { left: ev.left });
       }
       if (ev.top !== undefined && !ev.rSync)
@@ -518,7 +510,7 @@ function ResourceLoad(props) {
             ]
               .filter(Boolean)
               .join(' ')}
-            ref={scalesDiv}
+            style={{ '--wx-scale-offset': `${-(scrollLeft ?? 0)}px` }}
           >
             <TimeScales api={api} />
           </div>
@@ -534,11 +526,11 @@ function ResourceLoad(props) {
           >
             <Grid
               init={initRight}
+              header={false}
               columns={rightColumns}
               data={rResources || []}
               sizes={{
                 rowHeight: cellHeight,
-                headerHeight: 0,
               }}
               selectedRows={selectedRows}
               rowStyle={() =>

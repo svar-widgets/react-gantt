@@ -55,8 +55,6 @@ const ContextMenu = forwardRef(function ContextMenu(
   const _ = useMemo(() => l.getGroup('gantt'), [l]);
 
   const taskTypesVal = useStoreLater(api, 'taskTypes');
-  const selectedVal = useStoreLater(api, 'selected');
-  const selectedTasksVal = useStoreLater(api, '_selected');
   const splitTasksVal = useStoreLater(api, 'splitTasks');
   const summaryVal = useStoreLater(api, 'summary');
   const groupByVal = useStoreLater(api, 'groupBy');
@@ -103,32 +101,33 @@ const ContextMenu = forwardRef(function ContextMenu(
     });
   }
 
-  const tasks = useMemo(() => selectedTasksVal ?? [], [selectedTasksVal]);
-
-  const buildOptions = useCallback(
-    (tasksArg = tasks) => {
-      if (!api) return [];
-      const items = cloneMenuItems(localizedOptions);
-      const setDisabled = (data) => {
-        data.forEach((item) => {
-          if (item.isDisabled) {
-            item.disabled = tasksArg.some((task) =>
-              item.isDisabled(
-                task,
-                api.getState(),
-                api.getTaskCalendar(task),
-                activeIdRef.current,
-              ),
-            );
-          }
-          if (item.data) setDisabled(item.data);
-        });
-      };
-      setDisabled(items);
-      return items;
-    },
-    [api, localizedOptions, tasks],
+  const getMenuTasks = useCallback(
+    () => (api?.getState()._selected ?? []).filter((t) => !isPlaceholder(t.id)),
+    [api],
   );
+
+  const buildOptions = useCallback(() => {
+    if (!api) return [];
+    const items = cloneMenuItems(localizedOptions);
+    const tasks = getMenuTasks();
+    const setDisabled = (data) => {
+      data.forEach((item) => {
+        if (item.isDisabled) {
+          item.disabled = tasks.some((task) =>
+            item.isDisabled(
+              task,
+              api.getState(),
+              api.getTaskCalendar(task),
+              activeIdRef.current,
+            ),
+          );
+        }
+        if (item.data) setDisabled(item.data);
+      });
+    };
+    setDisabled(items);
+    return items;
+  }, [api, localizedOptions, getMenuTasks]);
 
   const itemResolver = useCallback(
     (id, ev) => {
@@ -152,21 +151,15 @@ const ContextMenu = forwardRef(function ContextMenu(
           activeIdRef.current = { id: task.id, segmentIndex };
         else activeIdRef.current = task.id;
 
-        if (!Array.isArray(selectedVal) || !selectedVal.includes(task.id)) {
-          api && api.exec && api.exec('select-task', { id: task.id });
+        if (!api.getState().selected.includes(task.id)) {
+          api.exec('select-task', { id: task.id });
         }
 
-        // selectedTasksVal from the store lags within this callback, so build
-        // with the freshly resolved task to mirror the Svelte `tasks` derived
-        const effectiveTasks =
-          selectedTasksVal && selectedTasksVal.length
-            ? selectedTasksVal
-            : [task];
-        setMenuOptions(buildOptions(effectiveTasks));
+        setMenuOptions(buildOptions());
       }
       return task;
     },
-    [api, resolver, selectedVal, selectedTasksVal, buildOptions],
+    [api, resolver, buildOptions],
   );
 
   const menuAction = useCallback(
@@ -184,6 +177,7 @@ const ContextMenu = forwardRef(function ContextMenu(
   const filterMenu = useCallback(
     (item) => {
       if (!api) return true;
+      const tasks = getMenuTasks();
       let result = filter ? tasks.every((t) => filter(item, t)) : true;
 
       if (result) {
@@ -194,7 +188,7 @@ const ContextMenu = forwardRef(function ContextMenu(
       }
       return result;
     },
-    [filter, tasks, api],
+    [filter, getMenuTasks, api],
   );
 
   useImperativeHandle(ref, () => ({

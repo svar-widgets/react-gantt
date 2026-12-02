@@ -11,6 +11,9 @@ import { Editor as BaseEditor } from '@svar-ui/react-editor';
 import {
   HeaderMenu as BaseHeaderMenu,
   IColumnConfig as ITableColumn,
+  ICellProps as IGridCellProps,
+  IHeaderCellProps as IGridHeaderCellProps,
+  IHeaderCellConfig as IGridHeaderCellConfig,
 } from '@svar-ui/react-grid';
 
 import type {
@@ -48,10 +51,27 @@ export declare function locateTask(
 ): ILocatedTask | null;
 
 export interface IColumnConfig extends Omit<IGanttColumn, 'header'> {
-  cell?: ITableColumn['cell'];
-  header?: ITableColumn['header'];
+  cell?: FC<ICellProps>;
+  header?: TColumnHeaderConfig;
   editor?: ITableColumn['editor'];
 }
+
+export interface ICellProps extends Omit<IGridCellProps, 'api'> {
+  api: IApi;
+}
+
+export interface IHeaderCellProps extends Omit<IGridHeaderCellProps, 'api'> {
+  api: IApi;
+}
+
+export interface IHeaderCellConfig extends Omit<IGridHeaderCellConfig, 'cell'> {
+  cell?: FC<IHeaderCellProps>;
+}
+
+export type TColumnHeaderConfig =
+  | string
+  | IHeaderCellConfig
+  | (string | IHeaderCellConfig)[];
 
 export declare const Gantt: ForwardRefExoticComponent<
   {
@@ -138,11 +158,6 @@ export declare const ResourceLoad: FC<{
 export declare const ConflictReport: FC<{
   api?: IApi;
   onClose?: () => void;
-}>;
-
-export declare const Material: FC<{
-  fonts?: boolean;
-  children?: ReactNode;
 }>;
 
 export declare const Willow: FC<{

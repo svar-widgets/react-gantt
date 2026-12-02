@@ -189,11 +189,13 @@ function Bars(props) {
 
   const startDrag = useCallback(() => {
     document.body.style.userSelect = 'none';
+    document.body.style.webkitUserSelect = 'none';
     if (containerRef.current) containerRef.current.style.cursor = '';
   }, []);
 
   const endDrag = useCallback(() => {
     document.body.style.userSelect = '';
+    document.body.style.webkitUserSelect = '';
     if (containerRef.current) containerRef.current.style.cursor = '';
   }, []);
 
@@ -622,11 +624,7 @@ function Bars(props) {
       if (!readonly) {
         const id = locateID(e.target);
         if (id && !e.target.classList.contains('wx-link')) {
-          const segmentIndex = locateID(e.target, 'data-segment');
-          api.exec('show-editor', {
-            id,
-            ...(segmentIndex !== null && { segmentIndex }),
-          });
+          api.exec('show-editor', { id });
         }
       }
     },
@@ -710,12 +708,10 @@ function Bars(props) {
           api.exec('delete-link', { id: selectedLinkId });
           setSelectedLinkId(null);
         } else {
-          const segmentIndex = locateID(e.target, 'data-segment');
           api.exec('select-task', {
             id,
             toggle: e.ctrlKey || e.metaKey,
             range: e.shiftKey,
-            ...(segmentIndex !== null && { segmentIndex }),
           });
         }
       }

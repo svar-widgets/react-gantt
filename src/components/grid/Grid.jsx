@@ -19,6 +19,8 @@ import {
 } from '@svar-ui/gantt-store';
 import { Grid as WxGrid } from '@svar-ui/react-grid';
 import TextCell from './TextCell.jsx';
+import CellWrapper from './CellWrapper.jsx';
+import HeaderCellWrapper from './HeaderCellWrapper.jsx';
 import ActionCell from './ActionCell.jsx';
 import ResourcesCell from './ResourcesCell.jsx';
 import EditorResourcesCell from './EditorResourcesCell.jsx';
@@ -108,7 +110,6 @@ export default function Grid(props) {
           task: { text: _('New task') },
           mode: 'child',
           show: true,
-          focus: id ? 'grid' : null,
         });
       } else if (action === 'open-task') {
         const task = tasks.find((a) => a.id === id);
@@ -251,24 +252,32 @@ export default function Grid(props) {
     let cols = (columnsVal || []).map((col) => {
       col = { ...col };
       const header = [...col.header];
-      header.forEach((line) => {
+      header.forEach((line, i) => {
         if (line.text) line.text = _(line.text);
+        if (!line.cell) return;
+        header[i] = {
+          ...line,
+          _cell: line.cell,
+          cell: HeaderCellWrapper,
+        };
       });
       col.header = header;
       // in readonly mode we must disable column inline editors entirely.
       // otherwise grid will open per-cell editors on dblclick.
       col.editor = readonly ? null : col.editor;
+      if (col.id === 'text') {
+        if (col.cell) col._cell = col.cell;
+        col.cell = TextCell;
+      } else if (col.cell) {
+        col._cell = col.cell;
+        col.cell = CellWrapper;
+      }
       return col;
     });
 
-    const ti = cols.findIndex((c) => c.id === 'text');
     const ai = cols.findIndex((c) => c.id === 'add-task');
     const ri = cols.findIndex((c) => c.id === 'resources');
 
-    if (ti !== -1) {
-      if (cols[ti].cell) cols[ti]._cell = cols[ti].cell;
-      cols[ti].cell = TextCell;
-    }
     if (ri !== -1) {
       const resCol = cols[ri];
       if (!resCol.cell) resCol.cell = ResourcesCell;
@@ -285,7 +294,7 @@ export default function Grid(props) {
     if (ai !== -1 && !isSubGrid) {
       cols[ai].cell = cols[ai].cell || ActionCell;
       const header = cols[ai].header[0];
-      cols[ai].header[0].cell = header.cell || ActionCell;
+      if (!header.cell) cols[ai].header[0] = { ...header, cell: ActionCell };
 
       if (readonly) {
         cols.splice(ai, 1);
@@ -505,17 +514,25 @@ export default function Grid(props) {
     [api, reorderTasks, scrollDelta],
   );
 
+  // read thru a ref because the handlers change during a drag
+  const reorderHandlersRef = useRef(null);
+  reorderHandlersRef.current = {
+    start: startReorder,
+    end: endReorder,
+    move: moveReorder,
+  };
+
   useEffect(() => {
     const node = tableRef.current;
     if (!node) return;
     const action = reorder(node, {
-      start: startReorder,
-      end: endReorder,
-      move: moveReorder,
+      start: (ev) => reorderHandlersRef.current.start(ev),
+      end: (ev) => reorderHandlersRef.current.end(ev),
+      move: (ev) => reorderHandlersRef.current.move(ev),
       getTask: api.getTask,
     });
     return action.destroy;
-  }, [api, startReorder, endReorder, moveReorder]);
+  }, [api]);
 
   useEffect(() => {
     const node = tableRef.current;

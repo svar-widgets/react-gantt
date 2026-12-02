@@ -8,6 +8,9 @@
 .wx-gantt-editor .wx-editor-toolbar {
   margin-bottom: 4px;
 }
+.wx-gantt-editor .wx-editor-toolbar.wx-topbar {
+  margin-bottom: 4px;
+}
 .wx-gantt-editor .wx-editor-toolbar .wx-toolbar {
   padding-left: 0;
   padding-right: 0;
