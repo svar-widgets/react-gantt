@@ -12,6 +12,8 @@ dist
 dist-demos
 dist-full
 dist-ssr
+tests/test-base
+tests/test-results
 *.local
 
 # Editor directories and files

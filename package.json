@@ -1,6 +1,6 @@
 {
   "name": "@svar-ui/react-gantt",
-  "version": "2.8.4",
+  "version": "2.8.5",
   "description": "A customizable, high-performance React Gantt chart component for building project timelines.",
   "productTag": "gantt",
   "productTrial": true,
@@ -31,7 +31,10 @@
     "lint": "eslint . --report-unused-disable-directives",
     "preview": "vite preview",
     "prepare": "husky",
-    "prettier": "prettier --write ./src/ ./demos/"
+    "prettier": "prettier --write ./src/ ./demos/ ./tests/",
+    "test": "tests/run.sh",
+    "test:refs": "TARGET=svelte tests/run.sh",
+    "test:start": "vite --config tests/vite.config.js --open"
   },
   "exports": {
     ".": {
@@ -67,14 +70,14 @@
     "@svar-ui/lib-dom": "0.14.2",
     "@svar-ui/lib-react": "1.3.1",
     "@svar-ui/lib-state": "1.10.1",
-    "@svar-ui/react-comments": "2.6.2",
-    "@svar-ui/react-core": "2.6.2",
-    "@svar-ui/react-editor": "2.7.3",
-    "@svar-ui/react-filter": "2.6.2",
-    "@svar-ui/react-grid": "2.7.8",
-    "@svar-ui/react-menu": "2.6.2",
-    "@svar-ui/react-tasklist": "2.6.2",
-    "@svar-ui/react-toolbar": "2.6.2",
+    "@svar-ui/react-comments": "2.6.4",
+    "@svar-ui/react-core": "2.6.4",
+    "@svar-ui/react-editor": "2.7.4",
+    "@svar-ui/react-filter": "2.6.4",
+    "@svar-ui/react-grid": "2.7.9",
+    "@svar-ui/react-menu": "2.6.4",
+    "@svar-ui/react-tasklist": "2.6.4",
+    "@svar-ui/react-toolbar": "2.6.4",
     "date-fns": "3.6.0"
   },
   "homepage": "https://svar.dev/react/gantt/",
@@ -86,7 +89,7 @@
     "url": "https://forum.svar.dev"
   },
   "devDependencies": {
-    "@svar-ui/react-excel-import": "2.7.1",
+    "@svar-ui/react-excel-import": "2.7.2",
     "@types/react": "18.2.66",
     "@types/react-dom": "18.2.22",
     "@vitejs/plugin-react": "5.0.2",

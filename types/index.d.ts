@@ -50,6 +50,22 @@ export declare function locateTask(
   api?: IApi,
 ): ILocatedTask | null;
 
+export type IInnerApi = Pick<
+  IApi,
+  | 'getReactiveState'
+  | 'getState'
+  | 'exec'
+  | 'on'
+  | 'detach'
+  | 'getTask'
+  | 'getTaskCalendar'
+  | 'getResourceCalendar'
+  | 'getCalendar'
+  | 'getTaskResources'
+  | 'getHistory'
+  | 'getLinkValidator'
+>;
+
 export interface IColumnConfig extends Omit<IGanttColumn, 'header'> {
   cell?: FC<ICellProps>;
   header?: TColumnHeaderConfig;
@@ -78,7 +94,7 @@ export declare const Gantt: ForwardRefExoticComponent<
     columns?: false | IColumnConfig[];
     taskTemplate?: FC<{
       data: ITask;
-      api: IApi;
+      api: IInnerApi;
       onAction: (ev: { action: string; data: { [key: string]: any } }) => void;
     }>;
     readonly?: boolean;

@@ -25,7 +25,7 @@
 }
 
 .wx-name.wx-aadwWvd3,
-.wx-avatar-name.wx-aadwWvd3 span {
+.wx-avatar-name.wx-aadwWvd3 span.wx-aadwWvd3 {
   text-overflow: ellipsis;
   overflow: hidden;
   white-space: nowrap;

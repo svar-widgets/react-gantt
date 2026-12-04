@@ -1,3 +1,11 @@
+## 2.8.5
+
+### Fixes
+
+- Deadline flags are slightly out of position
+- Avatar text is clipped in resource names
+- The `api` passed to `taskTemplate` is typed with methods it doesn't have
+
 ## 2.8.4
 
 ### Fixes
@@ -22,6 +30,7 @@
 - A custom cell in the editor config of the resources column is replaced by the default one
 - `highlightTime` type does not allow scale units other than "day" and "hour"
 - Store and data provider do not declare their runtime dependencies
+- `taskTemplate` is typed with the full `IApi`, while templates get only the inner api
 - Store types do not allow null for unscheduled task dates, segments and the `show-editor` / `filter-tasks` actions
 - `serialize()` returns a union of all collection types instead of the requested one
 - Locales package has no types

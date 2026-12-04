@@ -801,6 +801,7 @@ function Bars(props) {
   return (
     <div
       className="wx-GKbcLEGA wx-bars"
+      style={{ lineHeight: `${tasks.length ? tasks[0].$h : 0}px` }}
       ref={containerRef}
       onContextMenu={contextmenu}
       onMouseDown={mousedown}
