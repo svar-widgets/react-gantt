@@ -12,7 +12,7 @@ function LinkTypeCell(props) {
 	return (
 		<div className="wx-wrapper wx-aadwz4ed">
 			<div className="wx-text wx-aadwz4ed">{label}</div>
-			{row && <i className="wxi-angle-down wx-aadwz4ed"></i>}
+			{row && column?.editor && <i className="wxi-angle-down wx-aadwz4ed"></i>}
 		</div>
 	);
 }

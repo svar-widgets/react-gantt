@@ -3,7 +3,7 @@ import { Button, Icon, context } from '@svar-ui/react-core';
 import { dateToString, locale } from '@svar-ui/lib-dom';
 import { en } from '@svar-ui/gantt-locales';
 import { en as coreEn } from '@svar-ui/core-locales';
-import { defaultConstraintTypes } from '@svar-ui/gantt-store';
+import { defaultConstraintTypes, toInclusiveTask } from '@svar-ui/gantt-store';
 import { useStoreLater } from '@svar-ui/lib-react';
 import './ConflictReport.css';
 
@@ -63,6 +63,7 @@ function ConflictReport(props) {
   const links = useStoreLater(api, 'links');
   const tasks = useStoreLater(api, 'tasks');
   const scaleHeight = useStoreLater(api, 'scaleHeight');
+  const inclusiveEnd = useStoreLater(api, 'inclusiveEnd');
 
   const open = !!showConflicts;
 
@@ -76,6 +77,13 @@ function ConflictReport(props) {
   function taskText(id) {
     if (id == null) return '—';
     return tasks?.byId?.(id)?.text ?? String(id);
+  }
+
+  function getConstraint(id) {
+    const task = id == null ? null : tasks?.byId?.(id);
+    return inclusiveEnd && task?.constraint
+      ? toInclusiveTask(task, api.getTaskCalendar(task)).constraint
+      : task?.constraint;
   }
 
   function itemTitle(row) {
@@ -140,7 +148,7 @@ function ConflictReport(props) {
         />
       );
     }
-    const constraint = tasks?.byId?.(row.task)?.constraint;
+    const constraint = getConstraint(row.task);
     return (
       <>
         <DetailLine label={_('Task')} value={taskText(row.task)} />

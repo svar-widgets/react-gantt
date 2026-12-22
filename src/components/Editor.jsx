@@ -47,9 +47,12 @@ registerEditorItem('twostate', TwoState);
 registerEditorItem('slider', Slider);
 registerEditorItem('counter', Counter);
 registerEditorItem('links', Links);
+registerEditorItem('links', Links, { readonly: true });
 registerEditorItem('checkbox', Checkbox);
 registerEditorItem('resources', Resources);
+registerEditorItem('resources', Resources, { readonly: true });
 registerEditorItem('segments', Segments);
+registerEditorItem('segments', Segments, { readonly: true });
 registerEditorItem('constraint', Constraint);
 registerToolbarItem('tabs', Tabs);
 
@@ -163,6 +166,8 @@ function Editor({
             values[key] = dateFormat(value);
           } else if (comp === 'slider' && key === 'progress') {
             values[key] = `${value}%`;
+          } else if (comp === 'checkbox') {
+            values[key] = !!value;
           } else if (comp === 'constraint') {
             const kind = defaultConstraintTypes.find(
               (t) => t.id === value?.type,
@@ -289,7 +294,10 @@ function Editor({
           }
 
           if (item.comp === 'slider' && item.key === 'progress') {
-            item.labelTemplate = (value) => `${_(item.label)} ${value}%`;
+            // the readonly Editor shows the value below the label
+            item.labelTemplate = readonly
+              ? undefined
+              : (value) => `${_(item.label)} ${value}%`;
           }
           if (item.text) item.text = _(item.text);
           if (item.label) item.label = _(item.label);
@@ -333,6 +341,7 @@ function Editor({
       unscheduledTasks,
       handleExternalChange,
       onTabChange,
+      readonly,
     ],
   );
 
@@ -357,6 +366,20 @@ function Editor({
     [editorItems],
   );
 
+  // keeps tabs and the close button, with spacers that align them
+  function getReadonlyButtons(items) {
+    const kept = items.flatMap((item) => {
+      if (Array.isArray(item.items)) {
+        const nested = getReadonlyButtons(item.items);
+        return nested.length ? { ...item, items: nested } : [];
+      }
+      const keep =
+        item.id === 'tabs' || item.id === 'close' || item.comp === 'spacer';
+      return keep ? item : [];
+    });
+    return kept.some((item) => item.comp !== 'spacer') ? kept : [];
+  }
+
   const normalizeBar = useCallback(
     (bar, batches, type) => {
       bar = typeof bar !== 'object' ? {} : { ...bar };
@@ -371,6 +394,9 @@ function Editor({
           schedule,
         });
       }
+      // copy all items, as the code below must not change the app's config
+      bar.items = filterEditorButtons(bar.items, () => true);
+      if (readonly) bar.items = getReadonlyButtons(bar.items);
       bar.items = filterEditorButtons(bar.items, (item) => {
         if (item.id === 'tabs') {
           item.type = item.type || type;
@@ -396,18 +422,19 @@ function Editor({
       inactiveTasks,
       schedule,
       normalizeItems,
+      readonly,
     ],
   );
 
   const normalizedTopBar = useMemo(() => {
-    if (!topBar || readonly) return false;
+    if (!topBar) return false;
     return normalizeBar(topBar, editorBatches, 'top');
-  }, [topBar, readonly, normalizeBar, editorBatches]);
+  }, [topBar, normalizeBar, editorBatches]);
 
   const normalizedBottomBar = useMemo(() => {
-    if (!bottomBar || readonly) return false;
+    if (!bottomBar) return false;
     return normalizeBar(bottomBar, editorBatches, 'bottom');
-  }, [bottomBar, readonly, normalizeBar, editorBatches]);
+  }, [bottomBar, normalizeBar, editorBatches]);
 
   const deleteTask = useCallback(() => {
     api.exec('delete-task', { id: taskId });
@@ -494,7 +521,12 @@ function Editor({
       if (input) setInProgress(true);
 
       const values = inclusiveEnd
-        ? fromInclusiveTask(update, key, storedValuesRef.current)
+        ? fromInclusiveTask(
+            update,
+            key,
+            storedValuesRef.current,
+            api.getTaskCalendar(storedValuesRef.current),
+          )
         : { ...update };
       const stored = normalizeTask(values, key, input);
       setStoredValues(stored);

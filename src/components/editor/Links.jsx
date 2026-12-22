@@ -20,6 +20,7 @@ export default function Links({
   onExtChange,
   batch = 'links',
   edits = null,
+  readonly = false,
 }) {
   const i18n = useContext(context.i18n);
   const _ = useMemo(() => i18n.getGroup('gantt'), [i18n]);
@@ -220,6 +221,7 @@ export default function Links({
               onAction={onDeleteAction}
               onEdit={onEdit}
               data={group.data}
+              readonly={readonly}
               sizes={{
                 rowHeight: 44,
               }}

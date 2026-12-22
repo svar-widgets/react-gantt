@@ -14,6 +14,7 @@ export default function Resources({
   autoSave,
   onExtChange: onChange,
   taskAssignments = null,
+  readonly = false,
 }) {
   const i18n = useContext(context.i18n);
   const _ = useMemo(() => i18n.getGroup('gantt'), [i18n]);
@@ -23,9 +24,15 @@ export default function Resources({
   const _assignments = useStore(api, '_assignments');
   const assignments = useStore(api, 'assignments');
 
-  const [gridApi, setGridApi] = useState();
+  // a ref: addRow runs a frame later, after the grid of a first row inits
+  const gridApiRef = useRef(null);
   const [newRowId, setNewRowId] = useState(null);
   const [taskResources, setTaskResources] = useState([]);
+
+  // the not saved row is lost when the grid switches to readonly
+  useEffect(() => {
+    if (readonly) setNewRowId(null);
+  }, [readonly]);
 
   useEffect(() => {
     setTaskResources(
@@ -62,7 +69,7 @@ export default function Resources({
   }
 
   function deleteAssignment(id) {
-    gridApi.exec('close-editor', { ignore: true });
+    gridApiRef.current.exec('close-editor', { ignore: true });
     if (autoSave) {
       api.exec('delete-assignment', { id });
     } else {
@@ -209,7 +216,7 @@ export default function Resources({
   }, [newRowId]);
 
   function onInit(tApi) {
-    setGridApi(tApi);
+    gridApiRef.current = tApi;
     // delete a new empty row if an editor closed without resource selection
     tApi.on('close-editor', () => {
       if (newRowIdRef.current) {
@@ -226,7 +233,7 @@ export default function Resources({
 
   const pendingRef = useRef(false);
   function onAddClick() {
-    gridApi?.exec('close-editor', { ignore: true });
+    gridApiRef.current?.exec('close-editor', { ignore: true });
     if (!pendingRef.current) {
       pendingRef.current = true;
       const id = tempID();
@@ -239,9 +246,9 @@ export default function Resources({
   }
 
   function addRow(id) {
-    gridApi.exec('add-row', { id, row: { units: 100 } });
+    gridApiRef.current.exec('add-row', { id, row: { units: 100 } });
     setTimeout(() => {
-      gridApi.exec('open-editor', { id, column: 'resource' });
+      gridApiRef.current.exec('open-editor', { id, column: 'resource' });
     });
   }
 
@@ -254,6 +261,7 @@ export default function Resources({
           onAction={onAction}
           onEdit={onEdit}
           data={taskResources}
+          readonly={readonly}
           sizes={{
             rowHeight: 52,
           }}
@@ -261,16 +269,18 @@ export default function Resources({
       ) : (
         <div className="wx-aabce6pu wx-nodata">{_('No assignments')}</div>
       )}
-      <div className="wx-aabce6pu wx-button-wrapper">
-        <Button
-          disabled={addingDisabled}
-          icon="wxi-plus"
-          css="wx-button"
-          onClick={onAddClick}
-        >
-          {_('Add resource')}
-        </Button>
-      </div>
+      {!readonly ? (
+        <div className="wx-aabce6pu wx-button-wrapper">
+          <Button
+            disabled={addingDisabled}
+            icon="wxi-plus"
+            css="wx-button"
+            onClick={onAddClick}
+          >
+            {_('Add resource')}
+          </Button>
+        </div>
+      ) : null}
     </div>
   );
 }

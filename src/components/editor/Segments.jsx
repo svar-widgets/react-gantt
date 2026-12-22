@@ -8,7 +8,13 @@ import GridSection from './GridSection.jsx';
 import ActionCell from '../grid/ActionCell.jsx';
 import './Segments.css';
 
-export default function Segments({ api, autoSave, segments, onExtChange }) {
+export default function Segments({
+  api,
+  autoSave,
+  segments,
+  onExtChange,
+  readonly = false,
+}) {
   const onChange = onExtChange;
 
   const l = useContext(context.i18n);
@@ -167,6 +173,7 @@ export default function Segments({ api, autoSave, segments, onExtChange }) {
           onAction={onAction}
           data={segmentsState}
           onEdit={onEdit}
+          readonly={readonly}
         />
       ) : (
         <div className="wx-nodata wx-aabvtaY1">{_('No segments')}</div>

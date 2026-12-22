@@ -15,9 +15,13 @@ function Row({ label, value }) {
 function MyInclusiveEndTooltip(props) {
   const { api, data } = props;
 
-  // custom content gets the stored (exclusive) end, convert it here
-  const shownEnd = (date) =>
-    api.getState().inclusiveEnd ? addDays(date, -1) : date;
+  // custom content gets stored dates: a task's end and a milestone's start
+  // are the 00:00 after the last working day, convert them here
+  const shownEnd = (date, task) =>
+    api.getState().inclusiveEnd
+      ? (api.getTaskCalendar(task)?.getPreviousWorkingDay(date) ??
+        addDays(date, -1))
+      : date;
 
   if (data?.text) {
     return (
@@ -33,10 +37,19 @@ function MyInclusiveEndTooltip(props) {
       <div className="data wx-aad9F2Sy">
         <Row label="Name" value={task.text} />
         {task.start ? (
-          <Row label="Start date" value={format(task.start, mask)} />
+          <Row
+            label="Start date"
+            value={format(
+              task.type === 'milestone' ? shownEnd(task.start, task) : task.start,
+              mask,
+            )}
+          />
         ) : null}
         {task.end ? (
-          <Row label="End date" value={format(shownEnd(task.end), mask)} />
+          <Row
+            label="End date"
+            value={format(shownEnd(task.end, task), mask)}
+          />
         ) : null}
       </div>
     );
